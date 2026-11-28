@@ -55,7 +55,37 @@
           var reload = function () { if (!reloaded) { reloaded = true; location.reload(); } };
           navigator.serviceWorker.register("/s-drl06m8dsr8buk/sw.js", { scope: "/s-drl06m8dsr8buk/" }).then(function (reg) {
             if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
-            if (navigator.serviceWorker.controller) { reg.update().catch(function () {}); return start(); }
+            if (navigator.serviceWorker.controller) {
+              // Updates: each check downloads a newer build if one was published, and the new
+              // service worker takes over as soon as it is ready. Switch to it right away when the
+              // app was just opened or brought back; otherwise offer a refresh so work in progress
+              // is never interrupted (records are saved on the device as they are entered).
+              var shownAt = Date.now(), pending = false, bar = null;
+              var check = function () { reg.update().catch(function () {}); };
+              var offer = function () {
+                if (bar) return;
+                bar = document.createElement("button");
+                bar.type = "button";
+                bar.textContent = "A new version of the SFM app is ready. Tap to refresh.";
+                bar.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);z-index:2147483647;max-width:calc(100% - 32px);border:0;border-radius:999px;padding:11px 18px;background:#286334;color:#fff;font:600 15px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.2);cursor:pointer";
+                bar.addEventListener("click", reload);
+                document.body.appendChild(bar);
+              };
+              navigator.serviceWorker.addEventListener("controllerchange", function () {
+                if (document.visibilityState === "visible" && Date.now() - shownAt < 15000) return reload();
+                pending = true;
+                offer();
+              });
+              document.addEventListener("visibilitychange", function () {
+                if (document.visibilityState !== "visible") return;
+                if (pending) return reload();
+                shownAt = Date.now();
+                check();
+              });
+              setInterval(function () { if (document.visibilityState === "visible") check(); }, 30 * 60 * 1000);
+              check();
+              return start();
+            }
             navigator.serviceWorker.addEventListener("controllerchange", reload);
             navigator.serviceWorker.ready.then(function () { setTimeout(function () { if (navigator.serviceWorker.controller) reload(); }, 300); });
             setTimeout(function () { if (!reloaded && !navigator.serviceWorker.controller) start(); }, 8000);
