@@ -1,5 +1,5 @@
-// SFM web app service worker. Build d19ab990d40b.
-const CACHE = "sfm-d19ab990d40b";
+// SFM web app service worker. Build c7966dc3802b.
+const CACHE = "sfm-c7966dc3802b";
 const BASE = "/s-drl06m8dsr8buk/";
 const FILES = ["/s-drl06m8dsr8buk/","/s-drl06m8dsr8buk/app.js","/s-drl06m8dsr8buk/icon-180.png","/s-drl06m8dsr8buk/icon-192.png","/s-drl06m8dsr8buk/icon-512.png","/s-drl06m8dsr8buk/manifest.webmanifest","/s-drl06m8dsr8buk/sqlite.wasm","/s-drl06m8dsr8buk/worker.js"];
 const isolate = (response, navigation) => {
